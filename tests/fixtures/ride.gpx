@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<gpx version="1.1" creator="StreetViewGPX test fixture" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Test ride · two segments</name></metadata>
+  <wpt lat="53.344" lon="-1.776"><name>Gate</name></wpt>
+  <trk><name>Day ride</name>
+    <trkseg>
+      <trkpt lat="53.341" lon="-1.78"><ele>180</ele></trkpt>
+      <trkpt lat="53.344" lon="-1.776"><ele>200</ele></trkpt>
+      <trkpt lat="53.343" lon="-1.772"><ele>205</ele></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="53.343" lon="-1.770"><ele>192</ele></trkpt>
+      <trkpt lat="53.345" lon="-1.766"><ele>168</ele></trkpt>
+      <trkpt lat="53.346" lon="-1.768"><ele>171</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>
