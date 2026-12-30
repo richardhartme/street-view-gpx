@@ -4,6 +4,8 @@ Preview a cycling route before you ride. Import a GPX file, follow the route in 
 
 The app runs entirely in the browser. You can try the demos and explore your own GPX files without an account or API key.
 
+![StreetViewGPX home screen with a GPX drop zone and three sample routes](docs/screenshots/home.webp)
+
 ## Quick start
 
 Use Node.js 24 and npm. From the project directory, run
@@ -23,6 +25,8 @@ Open the local address printed by Vite.
 
 Choose the entire ride or a single track in the overview. You can reverse direction, click the trace to choose a starting point or drag the profile to seek. Where the route crosses itself, pick the pass by distance and bearing.
 
+![Peak District Loop demo with the route coloured by coverage, ride statistics and an elevation profile](docs/screenshots/route-overview.webp)
+
 The player accepts GPX tracks and routes. It preserves segment breaks and excludes the gaps from distance and ascent. Widely spaced GPX points can miss bends. If elevation is missing, you can still scrub by distance.
 
 | Viewing mode | Behaviour |
@@ -30,6 +34,10 @@ The player accepts GPX tracks and routes. It preserves segment breaks and exclud
 | **Auto** | Follows matching panoramas and switches to a flyover where coverage runs out. |
 | **Flyover** | Follows the route continuously from above. Adjust the height in Settings. |
 | **Street View only** | Skips known gaps and checks unvisited stretches as you reach them. |
+
+| Simulated Street View | Simulated flyover |
+| --- | --- |
+| ![Road-level preview at 10.27 km on the Peak District Loop demo](docs/screenshots/street-view.webp) | ![Aerial preview following the highlighted trail at 31.86 km on the same demo ride](docs/screenshots/flyover.webp) |
 
 Grey sections are unchecked. Coverage estimates change as you explore. The player can fall back to a satellite map, road map or local outline when 3D imagery is unavailable. Nearby parallel roads can produce incorrect matches. A gap in imagery tells you nothing about trail access or surface conditions.
 
