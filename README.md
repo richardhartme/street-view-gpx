@@ -2,11 +2,13 @@
 
 Preview a cycling route before you ride. Import a GPX file, follow the route in Street View where imagery is available and switch to a flyover for off-road stretches. Scrub the elevation profile to inspect a junction, then save a bookmark with notes for later.
 
-The app runs entirely in the browser. You can try the demos and explore your own GPX files without an account or API key.
+![StreetViewGPX showing Tower Bridge in Google Street View, with playback controls and the route elevation profile](docs/screenshots/tower-bridge-street-view.png)
 
-![StreetViewGPX home screen with a GPX drop zone and three sample routes](docs/screenshots/home.webp)
+*Tower Bridge, London · Live Google Street View imagery © 2026 Google. [Set up live imagery](#live-google-maps-setup).*
 
 ## Quick start
+
+The app runs entirely in the browser. You can try the demos and explore your own GPX files without an account or API key.
 
 Use Node.js 24 and npm. From the project directory, run
 
@@ -16,6 +18,8 @@ npm run dev
 ```
 
 Open the local address printed by Vite.
+
+![StreetViewGPX home screen with a GPX drop zone and three sample routes](docs/screenshots/home.webp)
 
 - **Try a demo.** Choose **Peak District Loop** and select **Start preview**. All three examples use simulated routes, scenery and coverage, even with a Google key. In **Settings → Demo coverage**, try **Mixed**, **Full coverage**, **No coverage** or **Service failure**.
 - **Open your own ride.** Drop a GPX file onto the home screen or choose **Browse files**. Without a key, you get a local route outline and any elevations in the file. Try the included [two-segment GPX](tests/fixtures/ride.gpx).
