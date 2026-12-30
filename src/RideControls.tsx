@@ -18,15 +18,7 @@ import { Button } from "./Controls"
 import { Profile } from "./Map"
 import type { PlayerProps, PlayerState } from "./usePlayer"
 
-export function Summary({
-  state: player,
-  file,
-  sample,
-}: {
-  state: PlayerState
-  file: PlayerProps["file"]
-  sample: boolean
-}) {
+export function Summary({ state: player, file }: { state: PlayerState; file: PlayerProps["file"] }) {
   const { track, selectTrack, turn, toggle, state, ready, shared } = player
   const {
     ride,
@@ -68,11 +60,9 @@ export function Summary({
         <span>◆ Flyover {count("air")}%</span>
       </div>
       <p>
-        {sample
-          ? "Simulated landscape and coverage"
-          : ready
-            ? count("") + "% unchecked · estimates update as you explore"
-            : state + " · " + count("") + "% unchecked"}
+        {ready
+          ? count("") + "% unchecked · estimates update as you explore"
+          : state + " · " + count("") + "% unchecked"}
       </p>
       {file.sparse && <p>Widely spaced points. Connecting lines may miss turns.</p>}
       {parts.length > 1 && <p>{parts.length} segments · breaks excluded</p>}

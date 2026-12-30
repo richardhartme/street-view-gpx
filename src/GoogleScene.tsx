@@ -139,7 +139,7 @@ export function GoogleScene({
             new Polyline3DElement({
               path,
               altitudeMode: "CLAMP_TO_GROUND",
-              strokeColor: "#bdff44",
+              strokeColor: "#fbc408",
               strokeWidth: 6,
               drawsOccludedSegments: true,
             }),
@@ -161,7 +161,7 @@ export function GoogleScene({
             mapTypeId: "satellite",
           })
           for (const path of paths)
-            new Polyline({ path, map: map.current, strokeColor: "#bdff44", strokeWeight: 5 })
+            new Polyline({ path, map: map.current, strokeColor: "#fbc408", strokeWeight: 5 })
         }
         const m = map.current
         m.setMapTypeId(level === 1 ? "satellite" : "roadmap")

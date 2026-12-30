@@ -168,6 +168,20 @@ describe("street clock", () => {
     await settle()
     expect(out.move).toHaveBeenLastCalledWith(3)
   })
+  it("records a coverage gap only after a successful lookup with no matching panorama", async () => {
+    const failed = setup()
+    failed.out.lookup.mockRejectedValueOnce(Error("Street View lookup failed"))
+    failed.clock.start()
+    await Promise.resolve()
+    expect(failed.out.warn).toHaveBeenCalledWith("Street View lookup failed")
+    expect(failed.out.cover).not.toHaveBeenCalled()
+
+    const gap = setup()
+    gap.out.lookup.mockResolvedValueOnce(undefined)
+    gap.clock.start()
+    await Promise.resolve()
+    expect(gap.out.cover).toHaveBeenCalledWith(0, "air")
+  })
   it("continues aerial travel on viewer failure without inventing a coverage gap", async () => {
     const { clock, out, frame } = setup()
     clock.start()

@@ -137,14 +137,6 @@ export function Settings({
         {usage.street + usage.maps + usage.three} viewers. This counter resets on reload and does not
         measure your bill.
       </p>
-      <label>
-        Demo coverage
-        <select value={p.scenario} onChange={(e) => change({ scenario: e.target.value })}>
-          {["Mixed", "Full coverage", "No coverage", "Service failure"].map((v) => (
-            <option key={v}>{v}</option>
-          ))}
-        </select>
-      </label>
       {clear && (
         <>
           <h3>Local library</h3>

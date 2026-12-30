@@ -2,13 +2,13 @@
 
 Preview a cycling route before you ride. Import a GPX file, follow the route in Street View where imagery is available and switch to a flyover for off-road stretches. Scrub the elevation profile to inspect a junction, then save a bookmark with notes for later.
 
-![StreetViewGPX showing Tower Bridge in Google Street View, with playback controls and the route elevation profile](docs/screenshots/tower-bridge-street-view.png)
+![Route library with three imported rides and the 49 km Ridge loop highlighted in yellow](docs/screenshots/home.webp)
 
-*Tower Bridge, London · Live Google Street View imagery © 2026 Google. [Set up live imagery](#live-google-maps-setup).*
+*The screenshots use synthetic GPX files. Your library starts empty.*
 
 ## Quick start
 
-The app runs entirely in the browser. You can try the demos and explore your own GPX files without an account or API key.
+The app runs entirely in the browser. You can explore your own GPX files without an account or API key.
 
 Use Node.js 24 and npm. From the project directory, run
 
@@ -19,17 +19,15 @@ npm run dev
 
 Open the local address printed by Vite.
 
-![StreetViewGPX home screen with a GPX drop zone and three sample routes](docs/screenshots/home.webp)
-
-- **Try a demo.** Choose **Peak District Loop** and select **Start preview**. All three examples use simulated routes, scenery and coverage, even with a Google key. In **Settings → Demo coverage**, try **Mixed**, **Full coverage**, **No coverage** or **Service failure**.
-- **Open your own ride.** Drop a GPX file onto the home screen or choose **Browse files**. Without a key, you get a local route outline and any elevations in the file. Try the included [two-segment GPX](tests/fixtures/ride.gpx).
+- **Open your own ride.** Drop a GPX file anywhere in the route library or choose **Open GPX**. Without a key, you get a local route outline and any elevations in the file. Try the included [two-segment GPX](tests/fixtures/ride.gpx).
+- **Reopen a ride.** Select a recent route to see its outline. Choose **Preview ride** to open the overview.
 - **Use real imagery.** [Set up Google Maps](#live-google-maps-setup) and open an imported ride.
 
 ## Explore a ride
 
 Choose the entire ride or a single track in the overview. You can reverse direction, click the trace to choose a starting point or drag the profile to seek. Where the route crosses itself, pick the pass by distance and bearing.
 
-![Peak District Loop demo with the route coloured by coverage, ride statistics and an elevation profile](docs/screenshots/route-overview.webp)
+![Ridge loop at 20.57 km, with a bookmark marked on both the route outline and elevation profile](docs/screenshots/route-overview.webp)
 
 The player accepts GPX tracks and routes. It preserves segment breaks and excludes the gaps from distance and ascent. Widely spaced GPX points can miss bends. If elevation is missing, you can still scrub by distance.
 
@@ -38,10 +36,6 @@ The player accepts GPX tracks and routes. It preserves segment breaks and exclud
 | **Auto** | Follows matching panoramas and switches to a flyover where coverage runs out. |
 | **Flyover** | Follows the route continuously from above. Adjust the height in Settings. |
 | **Street View only** | Skips known gaps and checks unvisited stretches as you reach them. |
-
-| Simulated Street View | Simulated flyover |
-| --- | --- |
-| ![Road-level preview at 10.27 km on the Peak District Loop demo](docs/screenshots/street-view.webp) | ![Aerial preview following the highlighted trail at 31.86 km on the same demo ride](docs/screenshots/flyover.webp) |
 
 Grey sections are unchecked. Coverage estimates change as you explore. The player can fall back to a satellite map, road map or local outline when 3D imagery is unavailable. Nearby parallel roads can produce incorrect matches. A gap in imagery tells you nothing about trail access or surface conditions.
 
@@ -86,6 +80,8 @@ The distances are measured along the GPX. Actual panorama locations vary, and st
 4. Copy [.env.example](.env.example) to `.env.local` in the project root and set `VITE_GOOGLE_MAPS_API_KEY` to your browser key. Restart `npm run dev` or rebuild the production app. Vite embeds the key in the browser bundle. Keep `.env.local` out of Git and never use a server credential here.
 5. Turn on **Settings → Google Maps** and open an imported GPX with a familiar road section. If the switch is disabled, check that Vite picked up the key. If the key is rejected, check the exact browser address, key restrictions and enabled APIs.
 
+<img src="docs/screenshots/imagery-settings.webp" width="446" alt="Imagery settings with Google Maps enabled and the request limit set to 1,000 per session">
+
 ### Privacy and usage
 
 The browser stores the GPX, progress, track selection, direction, viewing mode, bookmarks and settings in IndexedDB. Use the same browser profile and address to reopen your library. You can delete individual rides or choose **Settings → Clear all local data** on the home screen. Keep the original GPX files separately.
@@ -109,7 +105,7 @@ The build type-checks the app and writes it to `dist/`. Serve that directory ove
 | `npm run smoke` | Production bundle in jsdom with a worker thread, in-memory IndexedDB and mocked Google services |
 | `npm run e2e` | Desktop and mobile layouts in installed Chrome via Playwright, using a local Vite server on port 4173 with live imagery disabled |
 
-The automated checks use simulated imagery. See the [verification status](ROADMAP.md) for outstanding live checks, the [specification](SPEC.md) for intended behaviour and the [architecture](ARCHITECTURE.md) for implementation details.
+Automated checks use GPX fixtures and mocked Google services. See the [verification status](ROADMAP.md) for outstanding live checks, the [specification](SPEC.md) for intended behaviour and the [architecture](ARCHITECTURE.md) for implementation details.
 
 ## Licence
 

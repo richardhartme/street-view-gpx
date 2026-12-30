@@ -15,13 +15,11 @@ import { lookAhead } from "./provider"
 import { Button, Modal, Settings } from "./Controls"
 import { RouteMap } from "./Map"
 import { GoogleScene } from "./GoogleScene"
-import { Demo } from "./Demo"
 import { Summary, Transport } from "./RideControls"
 import { usePlayer, type PlayerProps } from "./usePlayer"
 
 export function Player(props: PlayerProps) {
   const { record, file, p, change } = props
-  const { sample } = record
   const player = usePlayer(props)
   const {
     track,
@@ -41,7 +39,6 @@ export function Player(props: PlayerProps) {
     message,
     ready,
     warning,
-    street,
     frame,
     pending,
     buffering,
@@ -54,7 +51,6 @@ export function Player(props: PlayerProps) {
     shared,
     hidden,
     local,
-    state,
     label,
     exit,
     toggleMap,
@@ -74,7 +70,6 @@ export function Player(props: PlayerProps) {
         <div className="rideTitle">
           <strong>{record.name}</strong>
           <small>
-            {sample ? "Demo · " : ""}
             {label}
             {reverse ? " · Reversed" : ""}
           </small>
@@ -111,14 +106,11 @@ export function Player(props: PlayerProps) {
         {overview ? (
           <>
             <RouteMap {...shared} />
-            <Summary state={player} file={file} sample={sample} />
+            <Summary state={player} file={file} />
           </>
         ) : (
           <>
-            {(local || (sample && error)) && <RouteMap {...shared} />}
-            {sample && !error && (
-              <Demo fix={fix} street={street} alt={p.height} pause={pause} reset={reset} />
-            )}
+            {local && <RouteMap {...shared} />}
             {ready && (
               <GoogleScene
                 key={track}
@@ -137,8 +129,7 @@ export function Player(props: PlayerProps) {
             <button className="overviewBtn glass" onClick={showOverview}>
               <MapIcon size={16} /> Overview
             </button>
-            {sample && <small className="demoBadge">Simulated · {state}</small>}
-            {map && !local && !(sample && error) && (
+            {map && !local && (
               <div className={"mini glass " + (expanded ? "enlarged" : "")}>
                 <RouteMap {...shared} small={!expanded} />
                 <Button action={toggleExpanded} label={expanded ? "Collapse map" : "Expand map"}>

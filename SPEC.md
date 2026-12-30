@@ -14,7 +14,7 @@ The route, camera, distance, profile and bookmarks must agree throughout. **When
 
 This is a personal, desktop-first browser app for road, gravel and mountain biking. It also accepts other GPX activities. Support smaller screens and touch controls. Run locally without accounts or an application server.
 
-1. **Home.** Offer drag-and-drop, a file picker and a sample route. Show recent rides with a route outline, name, distance and ascent where available. Keep settings accessible.
+1. **Route library.** Open directly in the library. Accept a GPX by drag-and-drop or file picker. Show only imported rides. When the library is empty, show the import prompt. Selecting a recent ride shows its outline, then **Preview ride** opens the overview. Show recent rides with a route outline, name, distance and ascent where available. Keep settings accessible.
 2. **Overview.** Fit the route to a full-screen map. Show distance, total ascent, maximum gradient, an elevation profile, estimated playback duration and an evolving breakdown of imagery coverage. Let the rider pick a track, direction, start point, speed and viewing mode.
 3. **Play.** Start from the selected position without waiting for a route-wide coverage check. Starting another ride or seeking elsewhere gives the new position priority.
 4. **Return.** Offer to resume from the saved position and direction or start again. Keep the original file intact when the rider reverses the route.
@@ -61,7 +61,7 @@ Use the route shape and available views to identify **possible** entrances and e
 
 ### Flyover
 
-Start **60 m above terrain**, looking **35° below horizontal** along the route. Allow height changes. Smooth corners and elevation changes and draw a high-contrast lime route line, including through woodland. Detailed trees and buildings vary by location. Satellite imagery over terrain is a valid flyover where detailed 3D surfaces are absent. See [Google's 3D coverage guide](https://developers.google.com/maps/documentation/javascript/3d/coverage).
+Start **60 m above terrain**, looking **35° below horizontal** along the route. Allow height changes. Smooth corners and elevation changes and draw a high-contrast yellow route line, including through woodland. Detailed trees and buildings vary by location. Satellite imagery over terrain is a valid flyover where detailed 3D surfaces are absent. See [Google's 3D coverage guide](https://developers.google.com/maps/documentation/javascript/3d/coverage).
 
 ### Coverage and failures
 
@@ -108,7 +108,7 @@ Provide on-screen equivalents and avoid triggering shortcuts while entering note
 
 ## 5. Keep the route visible
 
-Give the imagery almost the whole window. Use a near-black charcoal background, translucent dark control panels, electric-lime accents, outlined icons and a clean sans-serif typeface. Use a subtle fill under the elevation profile. Keep text legible over bright sky and dark woodland.
+Give the imagery almost the whole window. Use white control panels, near-black text, outlined icons and a clean sans-serif typeface. Highlight primary actions and the current position in yellow (#FBC408). Use a subtle fill under the elevation profile. Keep text legible over bright sky and dark woodland.
 
 Place the route name and viewing mode above the image, the mini-map in a corner and the profile, coverage strip and playback controls along the bottom. Keep provider attribution visible. During playback, fade controls after a few seconds of inactivity. Restore them on pointer movement, touch or keyboard focus. Optional persistent telemetry shows distance travelled and remaining, elevation, gradient and viewing mode.
 
@@ -120,7 +120,7 @@ Default to kilometres and metres. Offer imperial units and independent distance 
 - Parse GPX locally. Explain that live imagery and elevation requests disclose relevant coordinates to Google. Keep file contents and personal notes local. Do not persist provider imagery.
 - Reuse live map and panorama viewers. Load imagery on demand. Populate coverage progressively using permitted lookups. Check applicable provider rules before enabling any route-wide lookup strategy. Avoid bulk downloads and imagery prefetching.
 - Show usage counters and configurable limits for requests the app controls. Explain API restrictions, quotas and billing alerts in setup documentation. Treat counters as estimates, since different services have different billing triggers. Consult [Google's billing details](https://developers.google.com/maps/billing-and-pricing/sku-details/maps) and [pricing](https://developers.google.com/maps/billing-and-pricing/pricing) before live testing.
-- With no key, support GPX import, a local outline, statistics, embedded elevation analysis and scrubbing. Provide a clearly labelled demo with bundled sample routes, simulated playback and configurable coverage and failure cases. Keep simulated views distinct from real reconnaissance.
+- With no key, support GPX import, a local outline, statistics, embedded elevation analysis and scrubbing. Keep simulated coverage and service failures in automated tests.
 
 ## 7. Implementation plan
 
@@ -131,7 +131,7 @@ Each milestone leaves a working app. Validate the live panorama viewer and terra
 | Milestone | Working result |
 | --- | --- |
 | 1 | Import a GPX file and show a route outline, summary and segment breaks. |
-| 2 | Play, pause, reverse and scrub a route with a synchronised elevation profile and demo provider. |
+| 2 | Play, pause, reverse and scrub a route with a synchronised elevation profile and local outline. |
 | 3 | Follow a real road in Street View and reject doubtful matches on nearby roads. |
 | 4 | Traverse coverage gaps in 3D, switch viewing modes and recover from unavailable imagery. |
 | 5 | Inspect entrances, use Smart Playback and navigate between points of interest. |

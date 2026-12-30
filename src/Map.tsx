@@ -45,18 +45,34 @@ export function Contours({ seed = 1 }: { seed?: number }) {
     [seed],
   )
 }
-export function Thumb({ paths, seed }: { paths: number[][][]; seed: number }) {
-  const project = bounds(paths, 140, 110, 12)
+export function Outline({ paths, large = false }: { paths: number[][][]; large?: boolean }) {
+  const [width, height, pad] = large ? [660, 370, 42] : [140, 110, 12]
+  const project = bounds(paths, width, height, pad)
+  const [x, y] = project(paths[0][0])
   return (
-    <div className="thumb">
-      <Contours seed={seed} />
-      <svg viewBox="0 0 140 110">
-        {paths.map((p, i) => (
-          <polyline key={i} points={p.map((v) => project(v).join(",")).join(" ")} />
-        ))}
-        <circle cx={project(paths[0][0])[0]} cy={project(paths[0][0])[1]} r="4" />
-      </svg>
-    </div>
+    <svg aria-hidden="true" className={large ? "trace" : "thumb"} viewBox={`0 0 ${width} ${height}`}>
+      {paths.map((path, i) => {
+        const points = path.map((pt) => project(pt).join(",")).join(" ")
+        return (
+          <g key={i}>
+            {large && <polyline points={points} strokeWidth={9} />}
+            <polyline
+              points={points}
+              stroke={large ? "var(--accent)" : "currentColor"}
+              strokeWidth={large ? 5 : 4}
+            />
+          </g>
+        )
+      })}
+      <circle
+        cx={x}
+        cy={y}
+        r={large ? 12 : 5}
+        fill={large ? "var(--accent)" : "white"}
+        strokeWidth={3}
+      />
+      {large && <circle cx={x} cy={y} r={4} fill="currentColor" />}
+    </svg>
   )
 }
 
@@ -137,7 +153,7 @@ export function RouteMap({
           <line
             key={i}
             {...{ x1, y1, x2, y2 }}
-            stroke={kind === "street" ? "#59e297" : "#55b9ff"}
+            stroke={kind === "street" ? "var(--street)" : "var(--air)"}
             strokeWidth="4"
           />
         )
@@ -163,11 +179,11 @@ export function RouteMap({
             progress = clamp((fix.d - s.start) / (s.end - s.start), 0, 1)
           return (
             <g key={i} fill="none" strokeLinejoin="round" strokeLinecap="round">
-              <polyline points={line} stroke="#06120d" strokeWidth={small ? 18 : 10} />
-              <polyline points={line} stroke="#c6ff54" strokeWidth={small ? 11 : 5} />
+              <polyline points={line} stroke="white" strokeWidth={small ? 18 : 10} />
+              <polyline points={line} stroke="var(--unknown)" strokeWidth={small ? 11 : 5} />
               <polyline
                 points={line}
-                stroke="white"
+                stroke="var(--ink)"
                 strokeWidth={small ? 8 : 4}
                 pathLength={1}
                 strokeDasharray={progress + " 1"}
@@ -178,7 +194,7 @@ export function RouteMap({
                   cy={paths[i][0][1]}
                   r="8"
                   fill="#15191a"
-                  stroke="#c6ff54"
+                  stroke="var(--unknown)"
                   strokeWidth="3"
                 />
               )}
@@ -198,7 +214,7 @@ export function RouteMap({
             {c.kind === "bookmark" || c.kind === "waypoint" ? (
               <MapPin x={a - 14} y={b - 28} size={28} fill="#121514" color="white" />
             ) : (
-              <circle cx={a} cy={b} r="4" fill="#152123" stroke="white" strokeWidth={2} />
+              <circle cx={a} cy={b} r="3" fill="white" stroke="var(--slate)" strokeWidth={1.5} />
             )}
           </g>
         ))}
@@ -215,7 +231,7 @@ export function RouteMap({
             ")"
           }
         >
-          <circle r="20" fill="#c0fc48" stroke="#132119" strokeWidth="3" />
+          <circle r="20" fill="var(--accent)" stroke="#132119" strokeWidth="3" />
           <Navigation x="-11" y="-11" size={22} fill="black" color="black" />
         </g>
       </svg>
@@ -326,8 +342,8 @@ export function Profile({
         <svg viewBox="0 0 1000 52" preserveAspectRatio="none">
           <defs>
             <linearGradient id="elev" x2="0" y2="1">
-              <stop stopColor="#beff44" stopOpacity=".45" />
-              <stop offset="1" stopColor="#beff44" stopOpacity=".03" />
+              <stop stopColor="var(--accent)" stopOpacity=".45" />
+              <stop offset="1" stopColor="var(--accent)" stopOpacity=".03" />
             </linearGradient>
           </defs>
           {traces.flat().map((l, i) => (
@@ -346,7 +362,7 @@ export function Profile({
               <path
                 d={l}
                 fill="none"
-                stroke="#c1f17b"
+                stroke="var(--slate)"
                 strokeWidth="1.5"
                 vectorEffect="non-scaling-stroke"
               />
@@ -358,7 +374,7 @@ export function Profile({
               x1={(s.start / ride.total) * 1000}
               x2={(s.start / ride.total) * 1000}
               y2="52"
-              stroke="#fff"
+              stroke="var(--ink)"
               strokeDasharray="3 3"
             />
           ))}

@@ -148,6 +148,7 @@ w.google = { maps: { importLibrary: async (name) => libraries[name] } }
 try {
   w.eval(bundle)
   await until(() => findButton("Settings"))
+  assert.equal(doc.querySelectorAll(".card").length, 0)
   await upload("empty.gpx")
   await until(() => doc.querySelector('[role="alert"]')?.textContent.includes("No playable path"))
   await upload("ride.gpx")
@@ -217,6 +218,7 @@ try {
   findButton("Back to library").click()
   await until(() => doc.querySelector(".card"))
   doc.querySelector(".card").click()
+  findButton("Preview ride").click()
   await until(() => findButton("Resume preview"))
   assert.equal(distance(), saved)
   await until(() => doc.body.textContent.includes("estimates update"))
@@ -228,35 +230,10 @@ try {
   await until(() => findButton("Play"))
   findButton("Back to library").click()
   await until(() => doc.querySelector(".card"))
-  const callsBeforeDemo = lookups
-  w.ResizeObserver = class {
-    observe() {}
-    disconnect() {}
-  }
-  w.HTMLCanvasElement.prototype.getContext = () => ({
-    createLinearGradient: () => ({ addColorStop() {} }),
-    fillRect() {},
-    fill() {},
-    lineTo() {},
-    beginPath() {},
-    closePath() {},
-  })
-  const sample = [...doc.querySelectorAll(".card")].find((b) => b.textContent.includes("Peak District"))
-  sample.click()
-  await until(() => findButton("Start preview"))
-  findButton("Start preview").click()
-  await until(() => distance() > 0 && doc.querySelector("canvas"))
-  assert.equal(distance(), 160)
-  findButton("Pause").click()
-  await until(() => findButton("Play"))
-  w.dispatchEvent(new w.KeyboardEvent("keydown", { key: "v" }))
-  await until(() => doc.querySelector(".demoBadge")?.textContent.includes("Flyover"))
-  assert.equal(lookups, callsBeforeDemo)
-  findButton("Back to library").click()
-  await until(() => doc.querySelector(".card"))
+  assert.equal(doc.querySelectorAll(".card").length, 1)
   assert.equal(errors.length, 0)
   console.log(
-    "Passed pacing, delayed camera, stale ID, panorama steps, worker import, invalid-file recovery, segment handling, simulated Google Street View, 3D fallback, service failure, reverse, resume, offline playback and demo isolation.",
+    "Passed pacing, delayed camera, stale ID, panorama steps, worker import, invalid-file recovery, segment handling, simulated Google Street View, 3D fallback, service failure, reverse, resume and offline playback.",
   )
 } finally {
   for (const worker of workers) await worker.terminate()

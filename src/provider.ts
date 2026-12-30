@@ -1,5 +1,5 @@
 import { StreetClock, type Match, type Frame } from "./playback"
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { apiKey, type Prefs, type Mode } from "./data"
 import {
   clamp,
@@ -149,16 +149,6 @@ export function aligned(fix: Fix, place: LL, links: number[], previous?: Match) 
   return links.length > 0 || metres(fix, place) <= 5
 }
 
-export function demoCoverage(scenario: string, n: number, reverse: boolean) {
-  const list = Array.from({ length: n }, (_, i) => {
-    const x = i / n
-    if (scenario === "No coverage") return "air"
-    if (scenario === "Service failure") return ""
-    if (scenario === "Full coverage") return "street"
-    return (x > 0.03 && x < 0.12) || (x > 0.28 && x < 0.48) || (x > 0.68 && x < 0.79) ? "air" : "street"
-  })
-  return reverse ? list.reverse() : list
-}
 async function findPanorama(service: google.maps.StreetViewService, point: Fix, previous?: Match) {
   const data = await new Promise<google.maps.StreetViewPanoramaData | null>((resolve, reject) => {
     const timeout = setTimeout(() => reject(Error("Street View lookup timed out")), 5000)
@@ -194,19 +184,16 @@ export function useCoverage(
   ride: Ride,
   fix: Fix,
   mode: Mode,
-  demo: boolean,
   ready: boolean,
   p: Prefs,
   scrubbing: boolean,
-  reverse: boolean,
   overview: boolean,
   navigation: number,
   move: (d: number) => void,
   note: (s: string) => void,
 ) {
   const n = clamp(Math.ceil(ride.total / 24), 1, 1800)
-  const simulated = useMemo(() => demoCoverage(p.scenario, n, reverse), [p.scenario, n, reverse])
-  const [known, update] = useState<string[]>(() => Array(n).fill(""))
+  const [coverage, update] = useState<string[]>(() => Array(n).fill(""))
   const [frame, display] = useState<Frame>()
   const [liveEntrance, enter] = useState(false)
   const [error, warn] = useState("")
@@ -260,10 +247,8 @@ export function useCoverage(
     }
     // Playback commits change fix.d, only explicit navigation restarts the session.
   }, [active, navigation, mode, ride, p.limit, p.entrances])
-  const coverage = demo ? simulated : known,
-    index = at(fix.d)
-  const street =
-    mode !== "Flyover" && !scrubbing && (demo ? simulated[index] === "street" : active && !!frame)
+  const index = at(fix.d)
+  const street = active && !!frame
   const next = coverage.findIndex((v, i) => i > index && v !== "air")
   return {
     clock,
@@ -275,22 +260,12 @@ export function useCoverage(
     liveEntrance,
     street,
     skip:
-      mode === "Street View only" &&
-      coverage[index] === "air" &&
-      !error &&
-      !pending &&
-      !street &&
-      (ready || demo)
+      mode === "Street View only" && coverage[index] === "air" && !error && !pending && !street && ready
         ? next < 0
           ? ride.total
           : Math.min(ride.total, (ride.total * next) / n + 0.001)
         : undefined,
-    error:
-      demo && p.scenario === "Service failure"
-        ? "Simulated service failure"
-        : mode === "Flyover"
-          ? ""
-          : error,
+    error: mode === "Flyover" ? "" : error,
   }
 }
 export function lookAhead(ride: Ride, fix: Fix) {

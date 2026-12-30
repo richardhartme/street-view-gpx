@@ -1,6 +1,6 @@
 import { it, expect, vi } from "vitest"
 import { parse, analyse, position } from "./route"
-import { aligned, allow, demoCoverage } from "./provider"
+import { aligned, allow } from "./provider"
 vi.mock("./data", () => ({ apiKey: undefined }))
 const ride = analyse(
   parse('<gpx><rte><rtept lat="0" lon="0"/><rtept lat=".02" lon="0"/></rte></gpx>'),
@@ -22,11 +22,6 @@ it("rejects jumps between nearby parallel roads", () =>
       d: 199,
     }),
   ).toBe(false))
-it("distinguishes failed lookups from gaps", () => {
-  expect(new Set(demoCoverage("Service failure", 300, false))).toEqual(new Set([""]))
-  expect(new Set(demoCoverage("No coverage", 300, false))).toEqual(new Set(["air"]))
-  expect(demoCoverage("Mixed", 100, true)).toEqual(demoCoverage("Mixed", 100, false).reverse())
-})
 it("shares the request limit across services", () => {
   expect(allow("lookups", 1)).toBe(true)
   expect(allow("elevation", 1)).toBe(false)

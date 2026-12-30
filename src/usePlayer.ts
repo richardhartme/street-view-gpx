@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { analyse, clamp, locate, position } from "./route"
 import { apiKey, km, modes, type Mode, type OpenRide, type RecordData } from "./data"
-import { PanoramaCadence, speeds, targetPace } from "./playback"
+import { speeds, targetPace } from "./playback"
 import { useCoverage, useGoogle, useHeights } from "./provider"
 import type { Config } from "./Controls"
 
 export type PlayerProps = OpenRide & Config & { back: () => void; save: (r: RecordData) => void }
 export type PlayerState = ReturnType<typeof usePlayer>
 export function usePlayer({ file, record, p, change, back, save }: PlayerProps) {
-  const { sample } = record
   const [reverse, flip] = useState(record.reverse),
     [track, choose] = useState(record.track)
   const [d, move] = useState(record.d),
@@ -24,7 +23,7 @@ export function usePlayer({ file, record, p, change, back, save }: PlayerProps) 
   const [idle, hide] = useState(false),
     [reason, unavailable] = useState("")
   const [notice, message] = useState("")
-  const status = useGoogle(!!apiKey && p.live && !sample)
+  const status = useGoogle(!!apiKey && p.live)
   const ready = status === "ready"
   const { terrain, warning } = useHeights(file, ready, p.limit)
   const ride = useMemo(() => analyse(terrain, track, reverse), [terrain, track, reverse])
@@ -32,20 +31,7 @@ export function usePlayer({ file, record, p, change, back, save }: PlayerProps) 
   const fix = position(parts, clamp(d, 0, total))
   const [navigation, navigate] = useState(0)
   const { coverage, street, frame, pending, buffering, clock, error, skip, index, liveEntrance } =
-    useCoverage(
-      ride,
-      fix,
-      mode,
-      sample,
-      ready,
-      p,
-      scrubbing,
-      reverse,
-      overview,
-      navigation,
-      move,
-      message,
-    )
+    useCoverage(ride, fix, mode, ready, p, scrubbing, overview, navigation, move, message)
   const cues = useMemo(() => {
     const result = [...ride.cues]
     marks.forEach((m) => {
@@ -83,10 +69,6 @@ export function usePlayer({ file, record, p, change, back, save }: PlayerProps) 
     return () => clearTimeout(timer)
   }, [d, scrubbing, playing])
   const hold = useRef({ until: 0, at: -1000 })
-  const demoCadence = useRef(new PanoramaCadence())
-  useEffect(() => {
-    demoCadence.current.reset()
-  }, [mode, street])
   const entrance =
     liveEntrance ||
     (mode !== "Flyover" &&
@@ -98,7 +80,6 @@ export function usePlayer({ file, record, p, change, back, save }: PlayerProps) 
     play(false)
   }
   function seek(to: number) {
-    demoCadence.current.reset()
     navigate((v) => v + 1)
     move(clamp(to, 0, total))
     hold.current.until = 0
@@ -136,11 +117,6 @@ export function usePlayer({ file, record, p, change, back, save }: PlayerProps) 
   }
   function stepFrame(dir: 1 | -1) {
     if (overview || mode === "Flyover" || scrubbing) return
-    if (sample && street) {
-      pause()
-      seek(d + dir * 8)
-      return
-    }
     if (!street || !clock.current) {
       message("Panorama stepping needs Street View")
       return
@@ -179,10 +155,7 @@ export function usePlayer({ file, record, p, change, back, save }: PlayerProps) 
     if (hold.current.until > performance.now()) return
     const distance = seconds * targetPace(p.speed, p.smart, street, fix, entrance)
     if (clock.current) clock.current.advance(distance, p.speed)
-    else if (sample && street) {
-      const target = demoCadence.current.advance(distance, p.speed, d, fix.part.end)
-      if (target !== undefined) move(target)
-    } else move((x) => Math.min(total, x + distance))
+    else move((x) => Math.min(total, x + distance))
   }
   useEffect(() => {
     if (!playing) return
@@ -258,21 +231,15 @@ export function usePlayer({ file, record, p, change, back, save }: PlayerProps) 
   })
   const shared = { fix, ride, p, cues, seek, coverage }
   const hidden = idle && playing && !scrubbing
-  const local = !sample && (!ready || reason.startsWith("Local"))
-  const state = sample
-    ? error
-      ? "Outline"
-      : street
-        ? "Street View"
-        : "Flyover"
-    : !ready
-      ? {
-          off: "Local outline",
-          pending: "Connecting…",
-          offline: "Offline · outline",
-          denied: "Key rejected · outline",
-        }[status]
-      : reason || (street ? "Street View" : pending ? "Finding Street View…" : "3D flyover")
+  const local = !ready || reason.startsWith("Local")
+  const state = !ready
+    ? {
+        off: "Local outline",
+        pending: "Connecting…",
+        offline: "Offline · outline",
+        denied: "Key rejected · outline",
+      }[status]
+    : reason || (street ? "Street View" : pending ? "Finding Street View…" : "3D flyover")
   const label = overview ? "Overview" : state
   const exit = () => {
     save(lastSave.current)

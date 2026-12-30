@@ -10,15 +10,15 @@ The GPX worker reads XML with saxes, rejects DTDs, validates coordinates and mea
 
 | Source | Responsibility |
 | --- | --- |
-| `main.tsx`, `data.ts` | Imports, recent routes, local persistence, example GPX and units |
+| `main.tsx`, `data.ts` | Imports, recent routes, local persistence and units |
 | `route.ts`, `parse.worker.ts` | Parsing, distances, reversal, position, gradient and points of interest |
 | `usePlayer.ts`, `Player.tsx`, `Controls.tsx`, `RideControls.tsx` | Playback clock, shortcuts, settings and bookmarks |
 | `Map.tsx` | SVG route outline, pass selection, elevation scrubber and coverage |
 | `playback.ts` | Speed ceiling, street playback timing and manual panorama stepping |
-| `provider.ts` | Google loader, elevation batches, panorama lookup, match confidence, budgets and demo coverage |
-| `GoogleScene.tsx`, `Demo.tsx` | Live SDK viewers and the separate procedural simulation |
+| `provider.ts` | Google loader, elevation batches, panorama lookup, match confidence, budgets and coverage |
+| `GoogleScene.tsx` | Live SDK viewers |
 
-React renders the committed distance. Both live and sample Street View use `PanoramaCadence` to accumulate the fraction of a viewing interval elapsed at the target pace. Each jump covers `8 × max(1, speed)` metres along the route, capped at the segment boundary. Changing speed preserves the elapsed fraction. Flyover checks for coverage every 8 m independently of the Street View spacing.
+React renders the committed distance. Street View uses `PanoramaCadence` to accumulate the fraction of a viewing interval elapsed at the target pace. Each jump covers `8 × max(1, speed)` metres along the route, capped at the segment boundary. Changing speed preserves the elapsed fraction. Flyover checks for coverage every 8 m independently of the Street View spacing.
 
 The clock holds the current frame during lookup and releases the playhead once the new ID has reported a successful status and remained stable for 550 ms. [Google’s viewer events](https://developers.google.com/maps/documentation/javascript/reference/street-view) report lookup and ID changes. The settling interval is a heuristic for tile rendering. Waiting time never accumulates as catch-up distance. Manual steps test positions every 3 m up to 30 m for a distinct match on the same GPX segment.
 

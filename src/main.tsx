@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { createRoot } from "react-dom/client"
 import {
   ArrowRight,
-  ArrowUpRight,
-  CloudUpload,
+  Navigation,
   FolderOpen,
   LockKeyhole,
   Mountain,
@@ -20,13 +19,12 @@ import {
   height,
   km,
   makeRecord,
-  samples,
   type OpenRide,
   type Prefs,
   type RecordData,
 } from "./data"
 import { Button, Modal, Settings } from "./Controls"
-import { Thumb } from "./Map"
+import { Contours, Outline } from "./Map"
 import { speeds } from "./playback"
 import { Player } from "./Player"
 import ParseWorker from "./parse.worker?worker&inline"
@@ -35,12 +33,14 @@ import "./style.css"
 function App() {
   const [p, prefs] = useState<Prefs>(defaults)
   const [records, set] = useState<RecordData[]>([])
+  const [selection, select] = useState<string>()
   const [opened, open] = useState<OpenRide>()
   const [dialog, show] = useState<"settings" | "clear" | RecordData>()
   const [error, warn] = useState("")
   const [drag, hover] = useState(false)
   const [busy, loading] = useState(false)
   const input = useRef<HTMLInputElement>(null)
+  const previewPanel = useRef<HTMLElement>(null)
   const localError = () => warn("Browser storage unavailable. Changes may be lost when you leave.")
   useEffect(() => {
     db.then(async (d) => {
@@ -52,7 +52,8 @@ function App() {
             : defaults.speed
         prefs({ ...defaults, ...saved, speed, speedVersion: defaults.speedVersion })
       }
-      set(routes.sort((a, b) => b.date - a.date))
+      // Older libraries can contain simulated rides. Never open those with live imagery.
+      set(routes.filter((r: RecordData) => !r.sample).sort((a, b) => b.date - a.date))
     }).catch(localError)
   }, [])
   function change(values: Partial<Prefs>) {
@@ -66,6 +67,7 @@ function App() {
   }
   function start(value: OpenRide) {
     const record = { ...value.record, date: Date.now() }
+    select(record.key)
     open({ ...value, record })
     save(record)
   }
@@ -105,6 +107,7 @@ function App() {
   async function remove() {
     const victim = dialog
     show(undefined)
+    if (victim === "clear" || (typeof victim === "object" && victim.key === selection)) select(undefined)
     if (victim === "clear") {
       set([])
       prefs(defaults)
@@ -121,65 +124,46 @@ function App() {
   }
   if (opened)
     return <Player {...opened} p={p} change={change} save={save} back={() => open(undefined)} />
-  function cards(list: RecordData[], recent: boolean) {
-    return (
-      <section className="library wrap">
-        <div className="flex items-center justify-between mb-5">
-          <h2>{recent ? "Recent routes" : "Sample routes"}</h2>
-          {recent ? (
-            <span className="local">
-              <LockKeyhole size={14} /> Saved in this browser
-            </span>
-          ) : (
-            <span className="demoLabel">Simulated previews</span>
-          )}
-        </div>
-        <div className="cards">
-          {list.map((record, i) => (
-            <article key={record.key}>
-              <button
-                className="card"
-                disabled={busy}
-                onClick={() => {
-                  warn("")
-                  const sample = samples.find((r) => r.record.key === record.key)
-                  if (sample)
-                    start({ ...sample, record: records.find((r) => r.key === record.key) || record })
-                  else {
-                    loading(true)
-                    read(record.xml, record.name, record)
-                  }
-                }}
-              >
-                <Thumb paths={record.preview} seed={i + 1} />
-                <span className="cardInfo">
-                  <strong>{record.name}</strong>
-                  <span className="metrics">
-                    <Route />
-                    {km(record.total, p)}
-                    <Mountain />
-                    {height(record.ascent, p)}
-                  </span>
-                </span>
-                {recent ? (
-                  <ArrowUpRight className="go" />
-                ) : (
-                  <span className="launch">
-                    <Play fill="currentColor" size={14} />
-                  </span>
-                )}
-              </button>
-              {recent && (
-                <Button action={() => show(record)} label={"Delete " + record.name} cls="delete">
-                  <Trash2 />
-                </Button>
-              )}
-            </article>
-          ))}
-        </div>
-      </section>
-    )
+  const selected = records.find((r) => r.key === selection) ?? records[0]
+  function preview(record: RecordData) {
+    warn("")
+    loading(true)
+    read(record.xml, record.name, record)
   }
+  const importer = (
+    <div className={selected ? undefined : "paper emptyLibrary"}>
+      {!selected && (
+        <>
+          <Contours seed={2} />
+          <h2>Drop a GPX file here</h2>
+        </>
+      )}
+      <input
+        ref={input}
+        type="file"
+        accept=".gpx,application/gpx+xml"
+        aria-label="Open GPX"
+        hidden
+        onChange={(e) => {
+          upload(e.target.files?.[0])
+          e.target.value = ""
+        }}
+      />
+      <div className="actions">
+        <button className="primary" disabled={busy} onClick={() => input.current?.click()}>
+          {busy ? <LoaderCircle className="animate-spin" size={20} /> : <FolderOpen size={20} />}
+          {busy ? "Reading…" : "Open GPX"}
+        </button>
+        {selected && <span>or drop a file here</span>}
+      </div>
+      <small className="privacy">
+        <LockKeyhole size={14} />
+        {p.live && apiKey
+          ? "Google Maps receives route coordinates. Files stay local."
+          : "Your GPX files stay in this browser."}
+      </small>
+    </div>
+  )
   return (
     <main
       className="home"
@@ -193,63 +177,86 @@ function App() {
         upload(e.dataTransfer.files[0])
       }}
     >
-      <div className="hero">
-        <header className="wrap mast flex justify-between items-center">
-          <div className="brand">
-            <img src="./mark.svg" alt="" />
-            StreetView<span>GPX</span>
-          </div>
-          <button className="settingsBtn" onClick={() => show("settings")}>
-            <Settings2 size={18} />
-            Settings
-          </button>
-        </header>
-        <div className="wrap intro">
-          <h1>
-            Preview your
-            <br />
-            <em>next ride.</em>
-          </h1>
-          <p>Explore your GPX route with Street View and 3D flyovers.</p>
-          <input
-            ref={input}
-            type="file"
-            accept=".gpx,application/gpx+xml"
-            aria-label="Open GPX"
-            hidden
-            onChange={(e) => {
-              upload(e.target.files?.[0])
-              e.target.value = ""
-            }}
-          />
-          <button className="drop" disabled={busy} onClick={() => input.current?.click()}>
-            {busy ? (
-              <LoaderCircle className="animate-spin" size={34} />
-            ) : (
-              <CloudUpload size={36} strokeWidth={1.6} />
-            )}
-            <span>{busy ? "Reading route…" : "Drop a GPX file here"}</span>
-            <span className="primary">
-              <FolderOpen size={17} /> Browse files
-            </span>
-          </button>
-          <small className="privacy">
-            <LockKeyhole size={14} />
-            {p.live && apiKey
-              ? "Google Maps receives route coordinates. Files stay local."
-              : "Your GPX files stay in this browser."}
-          </small>
-          {error && (
-            <div className="error" role="alert">
-              {error}
-            </div>
-          )}
+      <header className="mast flex justify-between items-center">
+        <div className="brand">
+          <img src="./mark.svg" alt="" />
+          StreetView<span>GPX</span>
         </div>
+        <button className="settingsBtn" onClick={() => show("settings")}>
+          <Settings2 size={18} />
+          Settings
+        </button>
+      </header>
+      <div className="intro">
+        <div>
+          <h1>Route library</h1>
+          <p>Preview your GPX route with Google Street View and 3D flyovers.</p>
+        </div>
+        {selected && importer}
       </div>
-      {records.length > 0 && cards(records, true)}
-      {cards(
-        samples.map((v) => v.record),
-        false,
+      {error && (
+        <div className="error" role="alert">
+          {error}
+        </div>
+      )}
+      {selected ? (
+        <div className="desk">
+          <section className="library">
+            <div className="libraryHeading">
+              <h2>Recent routes</h2>
+              <small>Saved in this browser</small>
+            </div>
+            {records.map((record) => (
+              <article key={record.key}>
+                <button
+                  className="card"
+                  aria-pressed={selected.key === record.key}
+                  disabled={busy}
+                  onClick={() => {
+                    warn("")
+                    select(record.key)
+                    previewPanel.current?.scrollIntoView?.({ block: "nearest" })
+                  }}
+                >
+                  <Outline paths={record.preview} />
+                  <span className="cardInfo">
+                    <strong>{record.name}</strong>
+                    <span className="metrics">
+                      <Route />
+                      {km(record.total, p)}
+                      <Mountain />
+                      {height(record.ascent, p)}
+                    </span>
+                  </span>
+                </button>
+                <Button action={() => show(record)} label={"Delete " + record.name} cls="delete">
+                  <Trash2 />
+                </Button>
+              </article>
+            ))}
+          </section>
+          <section aria-label="Selected route" className="preview" ref={previewPanel}>
+            <div className="paper">
+              <Contours seed={2} />
+              <Outline paths={selected.preview} large />
+              <span className="north" aria-hidden="true">
+                <Navigation size={19} fill="currentColor" />N
+              </span>
+            </div>
+            <div className="caption">
+              <div aria-live="polite">
+                <small>Saved route</small>
+                <h2>{selected.name}</h2>
+              </div>
+              <button className="primary" disabled={busy} onClick={() => preview(selected)}>
+                <Play size={16} fill="currentColor" />
+                Preview ride
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : (
+        importer
       )}
       {drag && (
         <div className="drag" onDragLeave={() => hover(false)}>
